@@ -109,6 +109,8 @@ These targets create, destroy, and recreate the disposable VM only:
 
 ```bash
 make create
+make start
+make stop
 make destroy
 make adopt
 make destroy-existing
@@ -128,6 +130,9 @@ make remove-host-tools
 ```
 
 Destroying the VM does **not** uninstall KVM, libvirt, or Terraform.
+`make stop` gracefully powers off the VM while preserving its Terraform-managed
+resources, and `make start` starts it again. Use `make destroy` when you want
+to remove those resources.
 
 ### Existing deployment ownership
 
@@ -315,6 +320,16 @@ make destroy
 This removes only Terraform-managed pool, volume, cloud-init, and domain
 resources. The default managed pool directory remains
 `/var/lib/libvirt/images/kvm-disposable-ubuntu` until you explicitly remove it.
+
+## VM stop workflow
+
+```bash
+make stop
+```
+
+This requests a graceful guest shutdown and preserves the VM and its managed
+disks. Use `make start` to start it again. The command does not wait for
+shutdown to finish; use `make status` to check the VM state.
 
 ## VM rebuild workflow
 
