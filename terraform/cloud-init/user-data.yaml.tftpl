@@ -34,6 +34,10 @@ write_files:
       export DEBIAN_FRONTEND=noninteractive
       packages=()
 
+      if ${install_docker} || ${install_qemu_guest_agent}; then
+        apt-get update
+      fi
+
       if ${install_docker}; then
         packages+=(docker.io)
         if apt-cache show docker-compose-v2 >/dev/null 2>&1; then
@@ -51,7 +55,6 @@ write_files:
       fi
 
       if [[ $${#packages[@]} -gt 0 ]]; then
-        apt-get update
         apt-get install -y "$${packages[@]}"
       fi
 
@@ -68,6 +71,7 @@ write_files:
 
 runcmd:
   - [ bash, /usr/local/sbin/kvm-disposable-ubuntu-guest-setup.sh ]
+  - [ mkdir, -p, /etc/motd.d ]
   - [ bash, -lc, "echo 'cloud-init completed on ${hostname}' | tee /etc/motd.d/99-kvm-disposable-ubuntu" ]
 
 final_message: |
