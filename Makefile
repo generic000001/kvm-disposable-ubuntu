@@ -9,7 +9,7 @@ ifdef OFFLINE
 export TF_CLI_CONFIG_FILE := $(OFFLINE_TFRC)
 endif
 
-.PHONY: help check test bootstrap download-image verify-image prepare-offline offline-check init fmt validate plan create status ip ssh cloud-init-status destroy adopt destroy-existing rebuild clean purge-cache export-offline-bundle verify-offline-bundle remove-host-tools lint
+.PHONY: help check test bootstrap download-image verify-image prepare-offline offline-check init fmt validate plan create status ip ssh cloud-init-status start stop destroy adopt destroy-existing rebuild clean purge-cache export-offline-bundle verify-offline-bundle remove-host-tools lint
 
 help: ## Show available targets
 	@awk 'BEGIN {FS = ":.*## "}; /^[a-zA-Z0-9_.-]+:.*## / {printf "\033[36m%-24s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -25,6 +25,7 @@ check: ## Run repository checks without provisioning
 
 test: ## Run repository regression tests
 	@./tests/create-ownership-guard.sh
+	@./tests/vm-lifecycle.sh
 
 bootstrap: ## Install and configure host tooling idempotently
 	@./bootstrap.sh
@@ -74,6 +75,12 @@ ssh: ## Connect to the VM over SSH
 
 cloud-init-status: ## Wait for or display cloud-init status
 	@./scripts/wait-for-cloud-init.sh $(ARGS)
+
+start: ## Start the existing VM without changing its resources
+	@./scripts/start-vm.sh
+
+stop: ## Gracefully stop the VM without removing its resources
+	@./scripts/stop-vm.sh
 
 destroy: ## Destroy only Terraform-managed infrastructure interactively
 	@./scripts/record-terraform-pool-dir.sh >/dev/null

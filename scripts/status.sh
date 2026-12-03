@@ -11,8 +11,10 @@ report_line() {
 
 main() {
   local vm_name uri domain_state ip_address
-  vm_name="$(terraform_output_raw vm_name 2>/dev/null || printf '%s\n' "$(default_vm_name)")"
-  uri="$(terraform_output_raw libvirt_connection_uri 2>/dev/null || printf '%s\n' qemu:///system)"
+  vm_name="$(terraform_output_raw vm_name 2>/dev/null || true)"
+  vm_name="${vm_name:-$(default_vm_name)}"
+  uri="$(terraform_output_raw libvirt_connection_uri 2>/dev/null || true)"
+  uri="${uri:-qemu:///system}"
 
   report_line "Repository" "${REPO_ROOT}"
   report_line "Terraform state" "$(terraform_state_present && printf present || printf missing)"
@@ -29,11 +31,18 @@ main() {
     exit 0
   fi
 
-  if ip_address="$("${SCRIPT_DIR}/discover-vm-ip.sh" 2>/dev/null)"; then
-    report_line "VM IPv4" "${ip_address}"
-  else
-    report_line "VM IPv4" "pending DHCP/guest agent"
-  fi
+  case "${domain_state}" in
+    running|idle|blocked)
+      if ip_address="$("${SCRIPT_DIR}/discover-vm-ip.sh" 2>/dev/null)"; then
+        report_line "VM IPv4" "${ip_address}"
+      else
+        report_line "VM IPv4" "pending DHCP/guest agent"
+      fi
+      ;;
+    *)
+      report_line "VM IPv4" "not queried (VM state: ${domain_state})"
+      ;;
+  esac
 
   if command -v terraform >/dev/null 2>&1; then
     report_line "Terraform output" "terraform -chdir=${TERRAFORM_DIR} output"
