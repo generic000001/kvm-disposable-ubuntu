@@ -161,8 +161,8 @@ you have confirmed that the resources belong to this checkout.
 
 1. verifies the host is Ubuntu on `x86_64`;
 2. checks KVM capability and `/dev/kvm`;
-3. installs KVM/QEMU, libvirt, `virt-install`, cloud-image tooling, and support
-   utilities;
+3. installs ShellCheck, KVM/QEMU, libvirt, `virt-install`, cloud-image tooling,
+   and support utilities;
 4. configures HashiCorp's signed APT repository without `apt-key`;
 5. installs Terraform;
 6. adds the invoking user to the `kvm` and `libvirt` groups if required;
@@ -175,6 +175,9 @@ Run:
 ```bash
 make bootstrap
 ```
+
+ShellCheck is required by `make lint` and `make check`; `make bootstrap`
+installs it with the other required host packages.
 
 If group membership changes, the script validates libvirt with `sudo` for the
 current run and records that a session refresh is required. Sign out and back in
