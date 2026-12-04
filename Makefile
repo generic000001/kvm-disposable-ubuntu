@@ -25,6 +25,7 @@ check: ## Run repository checks without provisioning
 
 test: ## Run repository regression tests
 	@./tests/create-ownership-guard.sh
+	@./tests/download-image-signature.sh
 	@./tests/vm-lifecycle.sh
 
 bootstrap: ## Install and configure host tooling idempotently
