@@ -126,6 +126,17 @@ variable "libvirt_uri" {
   }
 }
 
+variable "libvirt_pool_name" {
+  description = "Name of the Terraform-managed libvirt storage pool."
+  type        = string
+  default     = "kvm-disposable-ubuntu-pool"
+
+  validation {
+    condition     = can(regex("^[a-z0-9][a-z0-9-]{0,62}$", var.libvirt_pool_name))
+    error_message = "libvirt_pool_name must start with a lowercase letter or digit and contain only lowercase letters, digits, and hyphens."
+  }
+}
+
 variable "libvirt_network_name" {
   description = "Libvirt network used for the guest interface."
   type        = string

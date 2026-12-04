@@ -11,5 +11,6 @@ install_docker           = true
 install_qemu_guest_agent = true
 start_vm                 = true
 libvirt_uri              = "qemu:///system"
+libvirt_pool_name        = "kvm-disposable-ubuntu-pool"
 libvirt_network_name     = "default"
 libvirt_pool_path        = "/var/lib/libvirt/images/kvm-disposable-ubuntu"

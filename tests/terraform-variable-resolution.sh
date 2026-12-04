@@ -40,6 +40,8 @@ assert_equal() {
 
 assert_equal "../images/ubuntu-26.04-server-cloudimg-amd64.img" \
   "$(terraform_variable_value ubuntu_image_path)" "default image path"
+assert_equal "kvm-disposable-ubuntu-pool" \
+  "$(terraform_variable_value libvirt_pool_name)" "default libvirt pool name"
 assert_equal true "$(terraform_variable_value install_docker)" "default install_docker value"
 assert_equal true "$(terraform_variable_value install_qemu_guest_agent)" "default install_qemu_guest_agent value"
 
