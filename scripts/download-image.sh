@@ -18,6 +18,8 @@ for arg in "$@"; do
 done
 
 cleanup_paths=()
+umask 077
+
 cleanup() {
   local path
   for path in "${cleanup_paths[@]:-}"; do
@@ -39,12 +41,16 @@ main() {
   sums_path="${image_path}.SHA256SUMS"
   signature_path="${image_path}.SHA256SUMS.gpg"
   metadata_path="${image_path}.metadata.json"
-  partial_image="${image_path}.partial"
-  partial_sums="${sums_path}.partial"
-  partial_signature="${signature_path}.partial"
-  partial_metadata="${metadata_path}.partial"
-  header_file="$(mktemp)"
-  cleanup_paths=("${partial_image}" "${partial_sums}" "${partial_signature}" "${partial_metadata}" "${header_file}")
+  partial_image="$(mktemp "${IMAGES_DIR}/.download-image.image.XXXXXX")"
+  cleanup_paths+=("${partial_image}")
+  partial_sums="$(mktemp "${IMAGES_DIR}/.download-image.sums.XXXXXX")"
+  cleanup_paths+=("${partial_sums}")
+  partial_signature="$(mktemp "${IMAGES_DIR}/.download-image.signature.XXXXXX")"
+  cleanup_paths+=("${partial_signature}")
+  partial_metadata="$(mktemp "${IMAGES_DIR}/.download-image.metadata.XXXXXX")"
+  cleanup_paths+=("${partial_metadata}")
+  header_file="$(mktemp "${IMAGES_DIR}/.download-image.headers.XXXXXX")"
+  cleanup_paths+=("${header_file}")
 
   if [[ "${FORCE_REFRESH}" -eq 0 && -f "${image_path}" && -f "${sums_path}" && -f "${signature_path}" ]]; then
     if "${SCRIPT_DIR}/verify-image.sh" >/dev/null 2>&1; then
