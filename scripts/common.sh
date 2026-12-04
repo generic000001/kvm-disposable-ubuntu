@@ -336,6 +336,39 @@ terraform_configured_pool_path() {
   printf '%s\n' "${resolved_path}"
 }
 
+terraform_variable_value() {
+  local variable_name="${1:?Terraform variable name required}"
+  local expression console_output resolved_value
+  [[ "${variable_name}" =~ ^[a-zA-Z_][a-zA-Z0-9_]*$ ]] || die "Invalid Terraform variable name: ${variable_name}"
+  ensure_command terraform
+  ensure_command python3
+
+  expression="jsonencode(var.${variable_name})"
+  if ! console_output="$(printf '%s\n' "${expression}" | terraform -chdir="${TERRAFORM_DIR}" console -no-color 2>/dev/null)"; then
+    if ! terraform -chdir="${TERRAFORM_DIR}" init -backend=false -input=false >/dev/null; then
+      die "Could not initialize Terraform while resolving var.${variable_name}."
+    fi
+    console_output="$(printf '%s\n' "${expression}" | terraform -chdir="${TERRAFORM_DIR}" console -no-color 2>/dev/null)" \
+      || die "Could not resolve var.${variable_name} from the Terraform configuration."
+  fi
+
+  resolved_value="$(python3 -c '
+import json
+import sys
+
+terraform_json = json.load(sys.stdin)
+value = json.loads(terraform_json)
+if isinstance(value, bool):
+    print(str(value).lower())
+elif isinstance(value, str):
+    print(value)
+else:
+    raise SystemExit("Terraform variable must resolve to a string or boolean.")
+' <<<"${console_output}")" || die "Could not decode var.${variable_name} from Terraform console output."
+
+  printf '%s\n' "${resolved_value}"
+}
+
 virsh_available() {
   command -v virsh >/dev/null 2>&1
 }
