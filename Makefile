@@ -24,6 +24,7 @@ check: ## Run repository checks without provisioning
 	@if command -v python3 >/dev/null 2>&1; then python3 -c 'import importlib.util, pathlib, sys; spec = importlib.util.find_spec("yaml"); sys.exit(print("[WARN] PyYAML not installed; skipping YAML validation") or 0) if spec is None else None; yaml = __import__("yaml"); [yaml.safe_load(pathlib.Path(path).read_text()) for path in ("terraform/cloud-init/meta-data.yaml.tftpl", "terraform/cloud-init/network-config.yaml.tftpl")]; print("[INFO] Static YAML validation passed")'; else echo "[WARN] python3 not installed; skipping YAML validation"; fi
 
 test: ## Run repository regression tests
+	@./tests/private-state-directory.sh
 	@./tests/create-ownership-guard.sh
 	@./tests/download-image-signature.sh
 	@./tests/offline-bundle-signature.sh

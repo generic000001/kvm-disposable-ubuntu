@@ -343,8 +343,10 @@ virsh_available() {
 ensure_private_dir() {
   local dir_path="${1:?directory path required}"
   local mode
+  [[ ! -L "${dir_path}" ]] || die "Refusing to secure symlinked directory path: ${dir_path}"
   [[ ! -e "${dir_path}" || -d "${dir_path}" ]] || die "Expected directory path but found non-directory: ${dir_path}"
   mkdir -p -- "${dir_path}"
+  [[ ! -L "${dir_path}" && -d "${dir_path}" ]] || die "Expected a real directory path after creation: ${dir_path}"
   chmod go-rwx -- "${dir_path}"
   mode="$(stat -c '%a' "${dir_path}")"
   [[ "${mode: -2}" == "00" ]] || die "Failed to secure directory permissions for ${dir_path}; current mode is ${mode}"
