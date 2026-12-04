@@ -504,12 +504,48 @@ and is not started automatically.
 
 ## Exporting and verifying an offline bundle
 
+Bundle export requires GPG and an operator-controlled signing key. Keep the
+private key on the exporting machine. If you need a dedicated key, create it
+with your organization's key policy; for example:
+
 ```bash
-make export-offline-bundle
-make verify-offline-bundle
+gpg --quick-generate-key "Offline bundle signing" ed25519 sign 0
+gpg --fingerprint "Offline bundle signing"
 ```
 
-The bundle is stored in `dist/` and excluded from Git history.
+Export the public key for independent delivery and pass the full fingerprint
+when creating bundles:
+
+```bash
+gpg --armor --export <signing-key-fingerprint> > bundle-signing-public-key.asc
+OFFLINE_BUNDLE_SIGNING_FINGERPRINT=<signing-key-fingerprint> make export-offline-bundle
+```
+
+Export creates the archive, its SHA-256 checksum manifest, and an armored
+detached signature of that manifest (`.sha256.asc`).
+
+Before moving bundles to an offline verifier, provide the signer's public key
+and full fingerprint through a channel independent of the bundle. Verify the
+fingerprint out of band, then import the public key into the verifier's GPG
+keyring:
+
+```bash
+gpg --import bundle-signing-public-key.asc
+OFFLINE_BUNDLE_TRUSTED_FINGERPRINT=<trusted-key-fingerprint> \
+  make verify-offline-bundle ARGS=dist/kvm-disposable-ubuntu-<timestamp>.tar.gz
+```
+
+Verification requires the signature and checks that its signing key matches
+`OFFLINE_BUNDLE_TRUSTED_FINGERPRINT` before checking the archive checksum.
+GPG uses the current user's keyring (or `GNUPGHOME` if set); no key or trust
+anchor is read from the bundle. Keep the checksum check even with signature
+verification enabled: it confirms the archive matches the signed manifest.
+
+For rotation, distribute and independently authenticate the replacement public
+key and fingerprint, then use the new fingerprint for exports and verification.
+Retain the previous public key and fingerprint while bundles signed by the old
+key still need verification. The bundle and its sidecar files are stored in
+`dist/` and excluded from Git history.
 
 ## Limitations
 
