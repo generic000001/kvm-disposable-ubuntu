@@ -418,7 +418,13 @@ terraform_output_raw() {
 }
 
 ssh_options() {
-  printf '%s\n' "-o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=${CACHE_DIR}/known_hosts"
+  local -n options_ref="${1:?SSH options array name required}"
+  options_ref=(
+    -o BatchMode=yes
+    -o ConnectTimeout=5
+    -o StrictHostKeyChecking=accept-new
+    -o "UserKnownHostsFile=${CACHE_DIR}/known_hosts"
+  )
 }
 
 mark_group_refresh_required() {
