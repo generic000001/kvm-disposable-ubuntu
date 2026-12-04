@@ -28,6 +28,7 @@ test: ## Run repository regression tests
 	@./tests/create-ownership-guard.sh
 	@./tests/download-image-signature.sh
 	@./tests/terraform-variable-resolution.sh
+	@./tests/terraform-local-files.sh
 	@./tests/offline-bundle-signature.sh
 	@./tests/cloud-init-ssh-options.sh
 	@./tests/vm-lifecycle.sh
