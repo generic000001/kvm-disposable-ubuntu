@@ -354,6 +354,36 @@ ubuntu_cloud_image_gnupg_home() {
   printf '%s\n' "${STATE_DIR}/gnupg/ubuntu-cloud-images"
 }
 
+verify_ubuntu_cloud_image_signature() {
+  local sums_path="${1:?checksum manifest path required}"
+  local signature_path="${2:?checksum signature path required}"
+  local gnupg_home key_fingerprint actual_fingerprint
+
+  ensure_command gpg
+  [[ -f "${sums_path}" ]] || die "Checksum manifest missing: ${sums_path}"
+  [[ -f "${signature_path}" ]] || die "Checksum signature missing: ${signature_path}"
+
+  gnupg_home="$(ubuntu_cloud_image_gnupg_home)"
+  key_fingerprint="${UBUNTU_CLOUD_IMAGE_SIGNING_KEY_FINGERPRINT}"
+
+  ensure_private_dir "${STATE_DIR}/gnupg"
+  ensure_private_dir "${gnupg_home}"
+  manifest_add_unique_string "directories_created" "${STATE_DIR}/gnupg"
+  manifest_add_unique_string "directories_created" "${gnupg_home}"
+
+  if ! gpg --homedir "${gnupg_home}" --list-keys "${key_fingerprint}" >/dev/null 2>&1; then
+    log "Importing Ubuntu cloud image signing key ${key_fingerprint}"
+    gpg --homedir "${gnupg_home}" --keyserver hkps://keyserver.ubuntu.com --recv-keys "${key_fingerprint}" \
+      || gpg --homedir "${gnupg_home}" --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys "${key_fingerprint}"
+  fi
+
+  actual_fingerprint="$(gpg --homedir "${gnupg_home}" --with-colons --fingerprint "${key_fingerprint}" | awk -F: '$1 == "fpr" { print $10; exit }')"
+  [[ "${actual_fingerprint}" == "${key_fingerprint}" ]] || die "Unexpected GPG fingerprint for the Ubuntu image signing key."
+
+  gpg --homedir "${gnupg_home}" --batch --verify "${signature_path}" "${sums_path}" >/dev/null 2>&1 \
+    || die "SHA256SUMS signature verification failed."
+}
+
 find_sha256_manifest_entry() {
   local sums_path="${1:?checksum manifest path required}"
   local file_name="${2:?filename required}"
