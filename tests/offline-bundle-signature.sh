@@ -24,6 +24,7 @@ done
 mkdir -p \
   "${TEST_REPO}/scripts" \
   "${TEST_REPO}/terraform" \
+  "${TEST_REPO}/terraform/modules/test-module" \
   "${TEST_REPO}/images" \
   "${TEST_REPO}/examples" \
   "${TEST_REPO}/packer" \
@@ -33,6 +34,24 @@ cp -- "${REPO_ROOT}/scripts/common.sh" \
   "${REPO_ROOT}/scripts/verify-offline-bundle.sh" \
   "${TEST_REPO}/scripts/"
 printf 'image fixture\n' >"${TEST_REPO}/images/ubuntu-26.04-server-cloudimg-amd64.img"
+printf 'required Terraform source\n' >"${TEST_REPO}/terraform/main.tf"
+printf 'module fixture\n' >"${TEST_REPO}/terraform/modules/test-module/main.tf"
+printf 'documented example\n' >"${TEST_REPO}/terraform/terraform.tfvars.example"
+printf 'required provider fixture\n' >"${TEST_REPO}/.cache/terraform/provider-mirror/provider.fixture"
+printf 'required example fixture\n' >"${TEST_REPO}/examples/compose.yaml"
+printf 'required Packer fixture\n' >"${TEST_REPO}/packer/template.pkr.hcl"
+printf 'local secret\n' >"${TEST_REPO}/terraform/terraform.tfvars"
+printf 'local secret\n' >"${TEST_REPO}/terraform/test.auto.tfvars"
+printf 'local secret\n' >"${TEST_REPO}/terraform/test.auto.tfvars.json"
+printf 'local state\n' >"${TEST_REPO}/terraform/terraform.tfstate"
+printf 'local plan\n' >"${TEST_REPO}/terraform/tfplan"
+printf 'local plan\n' >"${TEST_REPO}/terraform/test.tfplan"
+printf 'local override\n' >"${TEST_REPO}/terraform/local_override.tf"
+printf 'local credentials\n' >"${TEST_REPO}/terraform/.terraformrc.local"
+printf 'local secret\n' >"${TEST_REPO}/terraform/.env"
+printf 'local secret\n' >"${TEST_REPO}/terraform/.env.local"
+printf 'local secret\n' >"${TEST_REPO}/terraform/private.pem"
+printf 'local secret\n' >"${TEST_REPO}/packer/id_test_key"
 
 gpg --homedir "${SIGNER_HOME}" --batch --passphrase '' \
   --quick-generate-key "Offline Bundle Test <offline-bundle-test@example.invalid>" ed25519 sign 0 \
@@ -56,6 +75,50 @@ bundle_path="$(find "${TEST_REPO}/dist" -maxdepth 1 -type f -name '*.tar.gz' -pr
 hash_path="${bundle_path}.sha256"
 signature_path="${hash_path}.asc"
 [[ -f "${hash_path}" && -f "${signature_path}" ]]
+
+archive_contents="$(tar -tzf "${bundle_path}")"
+LC_ALL=C sort -c <<<"${archive_contents}"
+archive_contains() {
+  local member="${1:?archive member required}"
+  grep -Fxq -- "${member}" <<<"${archive_contents}" || {
+    printf 'Expected offline bundle member: %s\n' "${member}" >&2
+    exit 1
+  }
+}
+archive_omits() {
+  local member="${1:?archive member required}"
+  if grep -Fxq -- "${member}" <<<"${archive_contents}"; then
+    printf 'Unexpected offline bundle member: %s\n' "${member}" >&2
+    exit 1
+  fi
+}
+
+for member in \
+  terraform/main.tf \
+  terraform/modules/test-module/main.tf \
+  terraform/terraform.tfvars.example \
+  .cache/terraform/provider-mirror/provider.fixture \
+  images/ubuntu-26.04-server-cloudimg-amd64.img \
+  examples/compose.yaml \
+  packer/template.pkr.hcl; do
+  archive_contains "${member}"
+done
+
+for member in \
+  terraform/terraform.tfvars \
+  terraform/test.auto.tfvars \
+  terraform/test.auto.tfvars.json \
+  terraform/terraform.tfstate \
+  terraform/tfplan \
+  terraform/test.tfplan \
+  terraform/local_override.tf \
+  terraform/.terraformrc.local \
+  terraform/.env \
+  terraform/.env.local \
+  terraform/private.pem \
+  packer/id_test_key; do
+  archive_omits "${member}"
+done
 
 verify_bundle() {
   local path="${1:?bundle path required}"
