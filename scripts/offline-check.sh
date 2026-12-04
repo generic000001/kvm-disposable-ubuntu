@@ -6,42 +6,6 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/common.sh"
 
 REQUESTED_MODE="${1:-auto}"
-TFVARS_PATH="${TERRAFORM_DIR}/terraform.tfvars"
-
-read_tfvar() {
-  local key="${1:?key required}"
-  local default_value="${2:-}"
-  if [[ ! -f "${TFVARS_PATH}" ]]; then
-    printf '%s\n' "${default_value}"
-    return 0
-  fi
-
-  python3 - "${TFVARS_PATH}" "${key}" "${default_value}" <<'PY'
-import pathlib
-import re
-import sys
-
-path = pathlib.Path(sys.argv[1])
-key = sys.argv[2]
-default = sys.argv[3]
-pattern = re.compile(rf'^\s*{re.escape(key)}\s*=\s*(.+?)\s*$')
-
-for raw_line in path.read_text(encoding="utf-8").splitlines():
-    line = raw_line.split("#", 1)[0].strip()
-    if not line:
-        continue
-    match = pattern.match(line)
-    if not match:
-        continue
-    value = match.group(1).strip()
-    if value.startswith('"') and value.endswith('"'):
-        value = value[1:-1]
-    print(value)
-    sys.exit(0)
-
-print(default)
-PY
-}
 
 main() {
   ensure_repo_layout
@@ -49,9 +13,9 @@ main() {
 
   local lock_file image_path configured_image_path install_docker install_qga configured_mode
   lock_file="$(terraform_lock_file_path)"
-  configured_image_path="$(read_tfvar "ubuntu_image_path" "../images/${DEFAULT_IMAGE_FILENAME}")"
-  install_docker="$(read_tfvar "install_docker" "true")"
-  install_qga="$(read_tfvar "install_qemu_guest_agent" "true")"
+  configured_image_path="$(terraform_variable_value "ubuntu_image_path")"
+  install_docker="$(terraform_variable_value "install_docker")"
+  install_qga="$(terraform_variable_value "install_qemu_guest_agent")"
   image_path="$(python3 - "${TERRAFORM_DIR}" "${configured_image_path}" <<'PY'
 import os
 import sys

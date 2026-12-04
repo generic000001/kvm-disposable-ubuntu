@@ -8,33 +8,18 @@ source "${SCRIPT_DIR}/common.sh"
 main() {
   ensure_repo_layout
   ensure_command python3
-
-  python3 - "${TERRAFORM_DIR}/terraform.tfvars" "${TERRAFORM_DIR}" "${DEFAULT_IMAGE_FILENAME}" <<'PY'
+  local configured_image_path
+  configured_image_path="$(terraform_variable_value "ubuntu_image_path")"
+  python3 - "${TERRAFORM_DIR}" "${configured_image_path}" <<'PY'
 import os
 import pathlib
-import re
 import sys
 
-tfvars_path, terraform_dir, default_filename = sys.argv[1:]
-configured = f"../images/{default_filename}"
-
-if pathlib.Path(tfvars_path).is_file():
-    pattern = re.compile(r"^\s*ubuntu_image_path\s*=\s*(.+?)\s*$")
-    for raw_line in pathlib.Path(tfvars_path).read_text(encoding="utf-8").splitlines():
-        line = raw_line.split("#", 1)[0].strip()
-        match = pattern.match(line)
-        if not match:
-            continue
-        configured = match.group(1).strip()
-        if configured.startswith('"') and configured.endswith('"'):
-            configured = configured[1:-1]
-        break
-
-resolved = pathlib.Path(os.path.expanduser(configured))
-if not resolved.is_absolute():
-    resolved = pathlib.Path(terraform_dir) / resolved
-resolved = resolved.resolve()
-
+terraform_dir, configured = sys.argv[1:]
+resolved = os.path.expanduser(configured)
+if not os.path.isabs(resolved):
+    resolved = os.path.join(terraform_dir, resolved)
+resolved = pathlib.Path(os.path.realpath(resolved))
 if resolved.is_file():
     sys.exit(0)
 
