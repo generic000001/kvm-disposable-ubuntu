@@ -524,6 +524,16 @@ OFFLINE_BUNDLE_SIGNING_FINGERPRINT=<signing-key-fingerprint> make export-offline
 Export creates the archive, its SHA-256 checksum manifest, and an armored
 detached signature of that manifest (`.sha256.asc`).
 
+The archive includes the project documentation and root configuration files,
+the `scripts/`, `terraform/`, `images/`, `examples/`, and `packer/` trees, and
+the local Terraform provider mirror at `.cache/terraform/provider-mirror/`.
+Archive members are sorted by path. Local Terraform variable files (`*.tfvars`
+and `*.tfvars.json`), state and plan files, override files, and
+`terraform/.terraformrc.local` are excluded; documented samples such as
+`terraform.tfvars.example` remain included. Common local credential files
+(`.env`, `.env.*`, `*.pem`, `*.key`, `*.pub.tmp`, and `id_*`) are also excluded
+from the packaged paths.
+
 Before moving bundles to an offline verifier, provide the signer's public key
 and full fingerprint through a channel independent of the bundle. Verify the
 fingerprint out of band, then import the public key into the verifier's GPG

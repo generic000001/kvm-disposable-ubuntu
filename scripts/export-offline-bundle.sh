@@ -28,14 +28,28 @@ main() {
   [[ -f "${IMAGES_DIR}/${DEFAULT_IMAGE_FILENAME}" ]] || die "Image cache missing; run make prepare-offline first."
   [[ -d "${CACHE_DIR}/terraform/provider-mirror" ]] || die "Provider mirror missing; run make prepare-offline first."
 
-  tar -C "${REPO_ROOT}" -czf "${bundle_path}" \
+  LC_ALL=C tar --sort=name -C "${REPO_ROOT}" -czf "${bundle_path}" \
     --exclude='.git' \
     --exclude='.terraform' \
     --exclude='terraform/.terraform' \
     --exclude='dist' \
     --exclude='*.tfstate*' \
     --exclude='*.tfplan' \
-    README.md LICENSE Makefile .editorconfig .gitignore bootstrap.sh remove-host-tools.sh scripts terraform images examples packer .cache/terraform/provider-mirror
+    --exclude='terraform/tfplan' \
+    --exclude='terraform/*.tfvars' \
+    --exclude='terraform/*.tfvars.json' \
+    --exclude='terraform/override.tf' \
+    --exclude='terraform/override.tf.json' \
+    --exclude='terraform/*_override.tf' \
+    --exclude='terraform/*_override.tf.json' \
+    --exclude='terraform/.terraformrc.local' \
+    --exclude='.env' \
+    --exclude='.env.*' \
+    --exclude='*.pem' \
+    --exclude='*.key' \
+    --exclude='*.pub.tmp' \
+    --exclude='id_*' \
+    .cache/terraform/provider-mirror .editorconfig .gitignore LICENSE Makefile README.md bootstrap.sh examples images packer remove-host-tools.sh scripts terraform
 
   (
     cd -- "$(dirname -- "${bundle_path}")"
