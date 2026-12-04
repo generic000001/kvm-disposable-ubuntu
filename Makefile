@@ -9,7 +9,7 @@ ifdef OFFLINE
 export TF_CLI_CONFIG_FILE := $(OFFLINE_TFRC)
 endif
 
-.PHONY: help check test bootstrap download-image verify-image prepare-offline offline-check init fmt validate plan create status ip ssh cloud-init-status start stop destroy adopt destroy-existing rebuild clean purge-cache export-offline-bundle verify-offline-bundle remove-host-tools lint
+.PHONY: help check test runtime-test bootstrap download-image verify-image prepare-offline offline-check init fmt validate plan create status ip ssh cloud-init-status start stop destroy adopt destroy-existing rebuild clean purge-cache export-offline-bundle verify-offline-bundle remove-host-tools lint
 
 help: ## Show available targets
 	@awk 'BEGIN {FS = ":.*## "}; /^[a-zA-Z0-9_.-]+:.*## / {printf "\033[36m%-24s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -32,6 +32,10 @@ test: ## Run repository regression tests
 	@./tests/offline-bundle-signature.sh
 	@./tests/cloud-init-ssh-options.sh
 	@./tests/vm-lifecycle.sh
+	@./tests/runtime-validation-guard.sh
+
+runtime-test: ## Run an opt-in real KVM/libvirt VM lifecycle validation
+	@KVM_RUNTIME_TEST=1 ./tests/runtime-validation.sh
 
 bootstrap: ## Install and configure host tooling idempotently
 	@./bootstrap.sh

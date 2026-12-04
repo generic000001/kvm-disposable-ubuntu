@@ -16,8 +16,7 @@ locals {
   image_path        = abspath(pathexpand(var.ubuntu_image_path))
   ssh_public_key    = trimspace(file(pathexpand(var.ssh_public_key_path)))
   vm_disk_bytes     = var.vm_disk_size_gb * 1024 * 1024 * 1024
-  resource_prefix   = "kvm-disposable-ubuntu"
-  pool_name         = "${local.resource_prefix}-pool"
+  pool_name         = var.libvirt_pool_name
   pool_path         = abspath(pathexpand(var.libvirt_pool_path))
   description       = "Disposable Ubuntu VM managed by Terraform, libvirt, and cloud-init."
   cloudinit_name    = "${var.vm_name}-cloudinit"

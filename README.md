@@ -560,11 +560,30 @@ Retain the previous public key and fingerprint while bundles signed by the old
 key still need verification. The bundle and its sidecar files are stored in
 `dist/` and excluded from Git history.
 
+## Runtime validation
+
+`make runtime-test` is an explicit, opt-in integration test for a supported
+Ubuntu 26.04 `x86_64` KVM/libvirt host. It checks the host prerequisites,
+initializes and validates Terraform in a temporary working directory, creates
+a VM with unique libvirt pool and domain names, waits for SSH and successful
+cloud-init completion, then destroys and verifies removal of the test
+resources. It does not use or alter the normal Terraform state or deployment.
+
+The test requires access to `qemu:///system`, an active `default` libvirt
+network, and a recorded libvirt runtime identity. It downloads and verifies
+the official Ubuntu cloud image if the local cache is not already valid. It
+generates a temporary Ed25519 SSH key pair for the guest and removes it with
+the isolated state after successful cleanup. If automatic cleanup fails, the
+temporary directory is retained for manual recovery. The VM, provider, and
+guest cloud-init require network access. The test is not part of `make check`
+or `make test` because it creates and destroys a real VM.
+
 ## Limitations
 
-- the repository was generated on an unconfigured host without Terraform,
-  libvirt, or QEMU installed, so runtime validation of provider syntax, lockfile
-  generation, and VM provisioning could not be performed here;
+- the real runtime lifecycle has been validated on one Ubuntu 26.04.1 LTS
+  `x86_64` KVM/libvirt host using `make runtime-test`; this is not a guarantee
+  for other hosts, and the integration test is not part of `make check` or
+  `make test`;
 - full guest offline package installation is **not** implemented in the default
   image-cached mode;
 - `make offline-check MODE=fully-prepared` verifies configuration intent rather

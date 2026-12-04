@@ -6,8 +6,8 @@ disposable Ubuntu VM managed through `qemu:///system`.
 Key choices:
 
 1. provider pin: exact version `dmacvicar/libvirt` `0.9.9`;
-2. one managed libvirt directory pool on the standard libvirt images hierarchy,
-   defaulting to `/var/lib/libvirt/images/kvm-disposable-ubuntu`;
+2. one managed libvirt directory pool, defaulting to
+   `kvm-disposable-ubuntu-pool` on the standard libvirt images hierarchy;
 3. one managed base-image copy inside that pool sourced from a verified local image;
 4. one copy-on-write overlay disk for the disposable guest;
 5. one cloud-init ISO generated from templates in `terraform/cloud-init/`.
@@ -23,11 +23,12 @@ artefacts locally:
 2. a Terraform-managed copy inside the libvirt pool, which exists so the guest
    can use a libvirt-managed backing file under `qemu:///system`.
 
-The pool path is configurable through `libvirt_pool_path`, and the Terraform
-configuration resolves it with `abspath(pathexpand(...))` before passing it to
-`libvirt_pool.target.path`. The default keeps active libvirt volumes off the
-repository's `fuseblk` mount while remaining inside Ubuntu's standard
-AppArmor-permitted libvirt storage hierarchy.
+The pool name and path are configurable through `libvirt_pool_name` and
+`libvirt_pool_path`. Terraform resolves the path with
+`abspath(pathexpand(...))` before passing it to `libvirt_pool.target.path`. The
+default keeps active libvirt volumes off the repository's `fuseblk` mount
+while remaining inside Ubuntu's standard AppArmor-permitted libvirt storage
+hierarchy.
 
 The pinned provider imports an existing directory pool by UUID but may refresh
 its `target` block as null. Because libvirt storage pools cannot be updated,
