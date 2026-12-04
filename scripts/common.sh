@@ -16,16 +16,21 @@ DIST_DIR="${REPO_ROOT}/dist"
 IMAGES_DIR="${REPO_ROOT}/images"
 TERRAFORM_DIR="${REPO_ROOT}/terraform"
 DEFAULT_LIBVIRT_POOL_PARENT="/var/lib/libvirt/images"
+# shellcheck disable=SC2034
 DEFAULT_LIBVIRT_POOL_PATH="${DEFAULT_LIBVIRT_POOL_PARENT}/${PROJECT_SLUG}"
 DEFAULT_IMAGE_RELEASE="26.04"
 DEFAULT_IMAGE_CODENAME="resolute"
 DEFAULT_IMAGE_ARCH="amd64"
 DEFAULT_IMAGE_FILENAME="ubuntu-${DEFAULT_IMAGE_RELEASE}-server-cloudimg-${DEFAULT_IMAGE_ARCH}.img"
 DEFAULT_IMAGE_RELEASE_DIR_URL="https://cloud-images.ubuntu.com/releases/${DEFAULT_IMAGE_CODENAME}/release/"
+# shellcheck disable=SC2034
 DEFAULT_IMAGE_URL="${DEFAULT_IMAGE_RELEASE_DIR_URL}${DEFAULT_IMAGE_FILENAME}"
+# shellcheck disable=SC2034
 DEFAULT_SUMS_URL="${DEFAULT_IMAGE_RELEASE_DIR_URL}SHA256SUMS"
+# shellcheck disable=SC2034
 DEFAULT_SUMS_SIGNATURE_URL="${DEFAULT_IMAGE_RELEASE_DIR_URL}SHA256SUMS.gpg"
 UBUNTU_CLOUD_IMAGE_SIGNING_KEY_FINGERPRINT="D2EB44626FDDC30B513D5BB71A5D6C4C7DB87C81"
+# shellcheck disable=SC2034
 DEFAULT_PROVIDER_VERSION="0.9.9"
 
 log() {
@@ -453,7 +458,9 @@ terraform_output_raw() {
 }
 
 ssh_options() {
+  # shellcheck disable=SC2034
   local -n options_ref="${1:?SSH options array name required}"
+  # shellcheck disable=SC2034
   options_ref=(
     -o BatchMode=yes
     -o ConnectTimeout=5

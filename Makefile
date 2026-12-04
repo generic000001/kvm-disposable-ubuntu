@@ -117,5 +117,6 @@ verify-offline-bundle: ## Verify the newest offline bundle or the bundle passed 
 remove-host-tools: ## Interactively remove host tooling recorded by this repository
 	@./remove-host-tools.sh
 
-lint: ## Run ShellCheck if it is installed
-	@if command -v shellcheck >/dev/null 2>&1; then shellcheck bootstrap.sh remove-host-tools.sh scripts/*.sh; else echo "[WARN] shellcheck not installed; skipping ShellCheck"; fi
+lint: ## Run ShellCheck on repository shell scripts
+	@if ! command -v shellcheck >/dev/null 2>&1; then echo "[ERROR] ShellCheck is required for linting. Run 'make bootstrap' or install the shellcheck package."; exit 1; fi
+	@shellcheck bootstrap.sh remove-host-tools.sh scripts/*.sh

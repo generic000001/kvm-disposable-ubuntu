@@ -223,6 +223,7 @@ main() {
     dnsmasq-base
     bridge-utils
     cpu-checker
+    shellcheck
   )
   optional_packages=(virt-manager)
 
